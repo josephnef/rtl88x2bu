@@ -1051,7 +1051,7 @@ void mlmeext_sta_add_event_callback(_adapter *padapter, struct sta_info *psta);
 
 int rtw_get_rx_chk_limit(_adapter *adapter);
 void rtw_set_rx_chk_limit(_adapter *adapter, int limit);
-void linked_status_chk(_adapter *padapter, u8 from_timer);
+void linked_status_chk(_adapter *padapter, u8 timer_container_of);
 
 #define rtw_get_bcn_cnt(adapter)	(adapter->mlmeextpriv.cur_bcn_cnt)
 #define rtw_get_bcn_dtim_period(adapter)	(adapter->mlmeextpriv.dtim)
@@ -1105,7 +1105,7 @@ extern void correct_TSF(_adapter *padapter, u8 mlme_state);
 #ifdef CONFIG_BCN_RECV_TIME
 void rtw_rx_bcn_time_update(_adapter *adapter, uint bcn_len, u8 data_rate);
 #endif
-extern u8 traffic_status_watchdog(_adapter *padapter, u8 from_timer);
+extern u8 traffic_status_watchdog(_adapter *padapter, u8 timer_container_of);
 
 void rtw_process_bar_frame(_adapter *padapter, union recv_frame *precv_frame);
 void rtw_join_done_chk_ch(_adapter *padapter, int join_res);

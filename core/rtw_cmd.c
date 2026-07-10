@@ -2279,7 +2279,7 @@ exit:
 }
 
 #ifdef CONFIG_SUPPORT_STATIC_SMPS
-u8 _ssmps_chk_by_tp(_adapter *adapter, u8 from_timer)
+u8 _ssmps_chk_by_tp(_adapter *adapter, u8 timer_container_of)
 {
 	u8 enter_smps = _FALSE;
 	struct mlme_priv *pmlmepriv = &adapter->mlmepriv;
@@ -2337,10 +2337,10 @@ u8 _ssmps_chk_by_tp(_adapter *adapter, u8 from_timer)
 	}
 
 	if (enter_smps) {
-		if (!from_timer && psta->cmn.sm_ps != SM_PS_STATIC)
+		if (!timer_container_of && psta->cmn.sm_ps != SM_PS_STATIC)
 			rtw_ssmps_enter(adapter, psta);
 	} else {
-		if (!from_timer && psta->cmn.sm_ps != SM_PS_DISABLE)
+		if (!timer_container_of && psta->cmn.sm_ps != SM_PS_DISABLE)
 			rtw_ssmps_leave(adapter, psta);
 		else {
 			u8 ps_change = _FALSE;
@@ -2471,7 +2471,7 @@ exit:
 	return res;
 }
 
-void rtw_ctrl_tx_ss_by_tp(_adapter *adapter, u8 from_timer)
+void rtw_ctrl_tx_ss_by_tp(_adapter *adapter, u8 timer_container_of)
 {
 	bool tx_1ss  = _FALSE; /*change tx from 2ss to 1ss*/
 	struct mlme_priv *pmlmepriv = &adapter->mlmepriv;
@@ -2512,7 +2512,7 @@ void rtw_ctrl_tx_ss_by_tp(_adapter *adapter, u8 from_timer)
 	}
 
 	if (pmlmeext->txss_1ss != tx_1ss) {
-		if (from_timer)
+		if (timer_container_of)
 			rtw_ctrl_txss_wk_cmd(adapter, psta, tx_1ss, 0);
 		else
 			rtw_ctrl_txss(adapter, psta, tx_1ss);
@@ -2567,7 +2567,7 @@ static u8 _bcn_cnt_expected(struct sta_info *psta)
 	return bcn_cnt;
 }
 #endif
-u8 _lps_chk_by_tp(_adapter *adapter, u8 from_timer)
+u8 _lps_chk_by_tp(_adapter *adapter, u8 timer_container_of)
 {
 	u8 enter_ps = _FALSE;
 	struct mlme_priv *pmlmepriv = &adapter->mlmepriv;
@@ -2643,10 +2643,10 @@ u8 _lps_chk_by_tp(_adapter *adapter, u8 from_timer)
 	}
 
 	if (enter_ps) {
-		if (!from_timer)
+		if (!timer_container_of)
 			LPS_Enter(adapter, "TRAFFIC_IDLE");
 	} else {
-		if (!from_timer)
+		if (!timer_container_of)
 			LPS_Leave(adapter, "TRAFFIC_BUSY");
 		else {
 			#ifdef CONFIG_CONCURRENT_MODE
@@ -2662,7 +2662,7 @@ u8 _lps_chk_by_tp(_adapter *adapter, u8 from_timer)
 }
 #endif
 
-static u8 _lps_chk_by_pkt_cnts(_adapter *padapter, u8 from_timer, u8 bBusyTraffic)
+static u8 _lps_chk_by_pkt_cnts(_adapter *padapter, u8 timer_container_of, u8 bBusyTraffic)
 {		
 	struct mlme_priv *pmlmepriv = &(padapter->mlmepriv);
 	u8	bEnterPS = _FALSE;
@@ -2722,7 +2722,7 @@ static u8 _lps_chk_by_pkt_cnts(_adapter *padapter, u8 from_timer, u8 bBusyTraffi
 
 	/* LeisurePS only work in infra mode. */
 	if (bEnterPS) {
-		if (!from_timer) {
+		if (!timer_container_of) {
 			#ifdef CONFIG_DYNAMIC_DTIM
 			if (pmlmepriv->LinkDetectInfo.LowPowerTransitionCount < 8)
 				adapter_to_pwrctl(padapter)->dtim = 1;
@@ -2748,7 +2748,7 @@ static u8 _lps_chk_by_pkt_cnts(_adapter *padapter, u8 from_timer, u8 bBusyTraffi
 			pmlmepriv->LinkDetectInfo.LowPowerTransitionCount++;
 		#endif /* CONFIG_DYNAMIC_DTIM */
 
-		if (!from_timer)
+		if (!timer_container_of)
 			LPS_Leave(padapter, "TRAFFIC_BUSY");
 		else {
 			#ifdef CONFIG_CONCURRENT_MODE
@@ -2764,8 +2764,8 @@ static u8 _lps_chk_by_pkt_cnts(_adapter *padapter, u8 from_timer, u8 bBusyTraffi
 }
 #endif /* CONFIG_LPS */
 
-/* from_timer == 1 means driver is in LPS */
-u8 traffic_status_watchdog(_adapter *padapter, u8 from_timer)
+/* timer_container_of == 1 means driver is in LPS */
+u8 traffic_status_watchdog(_adapter *padapter, u8 timer_container_of)
 {
 	u8	bEnterPS = _FALSE;
 	u16 BusyThresholdHigh;
@@ -2859,26 +2859,26 @@ u8 traffic_status_watchdog(_adapter *padapter, u8 from_timer)
 #endif /* CONFIG_TDLS */
 
 #ifdef CONFIG_SUPPORT_STATIC_SMPS
-		_ssmps_chk_by_tp(padapter, from_timer);
+		_ssmps_chk_by_tp(padapter, timer_container_of);
 #endif
 #ifdef CONFIG_CTRL_TXSS_BY_TP
-		rtw_ctrl_tx_ss_by_tp(padapter, from_timer);
+		rtw_ctrl_tx_ss_by_tp(padapter, timer_container_of);
 #endif
 
 #ifdef CONFIG_LPS
 		if (adapter_to_pwrctl(padapter)->bLeisurePs && MLME_IS_STA(padapter)) {
 			#ifdef CONFIG_LPS_CHK_BY_TP
 			if (adapter_to_pwrctl(padapter)->lps_chk_by_tp)
-				bEnterPS = _lps_chk_by_tp(padapter, from_timer);
+				bEnterPS = _lps_chk_by_tp(padapter, timer_container_of);
 			else
 			#endif /*CONFIG_LPS_CHK_BY_TP*/
-				bEnterPS = _lps_chk_by_pkt_cnts(padapter, from_timer, bBusyTraffic);
+				bEnterPS = _lps_chk_by_pkt_cnts(padapter, timer_container_of, bBusyTraffic);
 		}
 #endif /* CONFIG_LPS */
 
 	} else {
 #ifdef CONFIG_LPS
-		if (!from_timer && rtw_mi_get_assoc_if_num(padapter) == 0)
+		if (!timer_container_of && rtw_mi_get_assoc_if_num(padapter) == 0)
 			LPS_Leave(padapter, "NON_LINKED");
 #endif
 	}

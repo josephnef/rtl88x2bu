@@ -12574,7 +12574,7 @@ When station does not receive any packet in MAX_CONTINUAL_NORXPACKET_COUNT*2 sec
 recipient station will teardown the block ack by issuing DELBA frame.
 
 *********************************************************************/
-void rtw_delba_check(_adapter *padapter, struct sta_info *psta, u8 from_timer)
+void rtw_delba_check(_adapter *padapter, struct sta_info *psta, u8 timer_container_of)
 {
 	int	i = 0;
 	int ret = _SUCCESS;
@@ -12595,7 +12595,7 @@ void rtw_delba_check(_adapter *padapter, struct sta_info *psta, u8 from_timer)
                         (sta_rx_data_qos_pkts(psta, i) == sta_last_rx_data_qos_pkts(psta, i)) ) {			
 					if (_TRUE == rtw_inc_and_chk_continual_no_rx_packet(psta, i)) {					
 						/* send a DELBA frame to the peer STA with the Reason Code field set to TIMEOUT */
-						if (!from_timer)
+						if (!timer_container_of)
 							ret = issue_del_ba_ex(padapter, psta->cmn.mac_addr, i, 39, 0, 3, 1);
 						else
 							issue_del_ba(padapter,  psta->cmn.mac_addr, i, 39, 0);
@@ -12791,8 +12791,8 @@ inline void rtw_set_rx_chk_limit(_adapter *adapter, int limit)
 	adapter->stapriv.rx_chk_limit = limit;
 }
 
-/* from_timer == 1 means driver is in LPS */
-void linked_status_chk(_adapter *padapter, u8 from_timer)
+/* timer_container_of == 1 means driver is in LPS */
+void linked_status_chk(_adapter *padapter, u8 timer_container_of)
 {
 	u32	i;
 	struct sta_info		*psta;
@@ -12851,7 +12851,7 @@ void linked_status_chk(_adapter *padapter, u8 from_timer)
 		rx_chk_limit = rtw_get_rx_chk_limit(padapter);
 
 #ifdef CONFIG_ARP_KEEP_ALIVE
-		if (!from_timer && pmlmepriv->bGetGateway == 1 && pmlmepriv->GetGatewayTryCnt < 3) {
+		if (!timer_container_of && pmlmepriv->bGetGateway == 1 && pmlmepriv->GetGatewayTryCnt < 3) {
 			RTW_INFO("do rtw_gw_addr_query() : %d\n", pmlmepriv->GetGatewayTryCnt);
 			pmlmepriv->GetGatewayTryCnt++;
 			if (rtw_gw_addr_query(padapter) == 0)
@@ -12864,14 +12864,14 @@ void linked_status_chk(_adapter *padapter, u8 from_timer)
 #endif
 #ifdef CONFIG_P2P
 		if (!rtw_p2p_chk_state(&padapter->wdinfo, P2P_STATE_NONE)) {
-			if (!from_timer)
+			if (!timer_container_of)
 				link_count_limit = 3; /* 8 sec */
 			else
 				link_count_limit = 15; /* 32 sec */
 		} else
 #endif /* CONFIG_P2P */
 		{
-			if (!from_timer)
+			if (!timer_container_of)
 				link_count_limit = 7; /* 16 sec */
 			else
 				link_count_limit = 29; /* 60 sec */
@@ -12897,7 +12897,7 @@ void linked_status_chk(_adapter *padapter, u8 from_timer)
 
 #ifdef CONFIG_ISSUE_DELBA_WHEN_NO_TRAFFIC 
 			/*issue delba when ap does not tx data packet that is Broadcom ap */
-			rtw_delba_check(padapter, psta, from_timer);
+			rtw_delba_check(padapter, psta, timer_container_of);
 #endif
 			if (chk_ap_is_alive(padapter, psta) == _FALSE)
 				rx_chk = _FAIL;
@@ -12906,7 +12906,7 @@ void linked_status_chk(_adapter *padapter, u8 from_timer)
 				tx_chk = _FAIL;
 
 #ifdef CONFIG_ACTIVE_KEEP_ALIVE_CHECK
-			if (!from_timer && pmlmeext->active_keep_alive_check && (rx_chk == _FAIL || tx_chk == _FAIL)
+			if (!timer_container_of && pmlmeext->active_keep_alive_check && (rx_chk == _FAIL || tx_chk == _FAIL)
 			) {
 				u8 backup_ch = 0, backup_bw = 0, backup_offset = 0;
 				u8 union_ch = 0, union_bw = 0, union_offset = 0;
@@ -12961,9 +12961,9 @@ bypass_active_keep_alive:
 #ifdef DBG_EXPIRATION_CHK
 						RTW_INFO("issue_probereq to trigger probersp, retry=%d\n", pmlmeext->retry);
 #endif
-						issue_probereq_ex(padapter, &pmlmeinfo->network.Ssid, pmlmeinfo->network.MacAddress, 0, 0, 0, (from_timer ? 0 : 1));
-						issue_probereq_ex(padapter, &pmlmeinfo->network.Ssid, pmlmeinfo->network.MacAddress, 0, 0, 0, (from_timer ? 0 : 1));
-						issue_probereq_ex(padapter, &pmlmeinfo->network.Ssid, pmlmeinfo->network.MacAddress, 0, 0, 0, (from_timer ? 0 : 1));
+						issue_probereq_ex(padapter, &pmlmeinfo->network.Ssid, pmlmeinfo->network.MacAddress, 0, 0, 0, (timer_container_of ? 0 : 1));
+						issue_probereq_ex(padapter, &pmlmeinfo->network.Ssid, pmlmeinfo->network.MacAddress, 0, 0, 0, (timer_container_of ? 0 : 1));
+						issue_probereq_ex(padapter, &pmlmeinfo->network.Ssid, pmlmeinfo->network.MacAddress, 0, 0, 0, (timer_container_of ? 0 : 1));
 					}
 				}
 
@@ -12974,9 +12974,9 @@ bypass_active_keep_alive:
 #endif /* CONFIG_MCC_MODE */
 				) {
 					#ifdef DBG_EXPIRATION_CHK
-					RTW_INFO("%s issue_nulldata(%d)\n", __FUNCTION__, from_timer ? 1 : 0);
+					RTW_INFO("%s issue_nulldata(%d)\n", __FUNCTION__, timer_container_of ? 1 : 0);
 					#endif
-					if (from_timer || rtw_mi_check_fwstate(padapter, WIFI_UNDER_SURVEY))
+					if (timer_container_of || rtw_mi_check_fwstate(padapter, WIFI_UNDER_SURVEY))
 						tx_chk = issue_nulldata(padapter, NULL, 1, 0, 0);
 					else
 						tx_chk = issue_nulldata(padapter, NULL, 0, 1, 1);
@@ -13044,7 +13044,7 @@ bypass_active_keep_alive:
 			rtw_list_delete(&psta->list);
 			RTW_INFO(FUNC_ADPT_FMT" ibss expire "MAC_FMT"\n"
 				, FUNC_ADPT_ARG(padapter), MAC_ARG(psta->cmn.mac_addr));
-			report_del_sta_event(padapter, psta->cmn.mac_addr, WLAN_REASON_EXPIRATION_CHK, from_timer ? _TRUE : _FALSE, _FALSE);
+			report_del_sta_event(padapter, psta->cmn.mac_addr, WLAN_REASON_EXPIRATION_CHK, timer_container_of ? _TRUE : _FALSE, _FALSE);
 		}
 	}
 

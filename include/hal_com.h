@@ -507,7 +507,7 @@ void rtw_dump_cur_efuse(PADAPTER padapter);
 	void rtw_bb_rf_gain_offset(_adapter *padapter);
 #endif /*CONFIG_RF_POWER_TRIM*/
 
-void dm_DynamicUsbTxAgg(_adapter *padapter, u8 from_timer);
+void dm_DynamicUsbTxAgg(_adapter *padapter, u8 timer_container_of);
 u8 rtw_hal_busagg_qsel_check(_adapter *padapter, u8 pre_qsel, u8 next_qsel);
 
 u8 rtw_get_current_tx_rate(_adapter *padapter, struct sta_info *psta);

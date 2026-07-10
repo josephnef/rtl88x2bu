@@ -15038,7 +15038,7 @@ void rtw_set_usb_agg_by_mode(_adapter *padapter, u8 cur_wireless_mode)
 #endif /* CONFIG_USB_RX_AGGREGATION */
 
 /* To avoid RX affect TX throughput */
-void dm_DynamicUsbTxAgg(_adapter *padapter, u8 from_timer)
+void dm_DynamicUsbTxAgg(_adapter *padapter, u8 timer_container_of)
 {
 	struct dvobj_priv	*pdvobjpriv = adapter_to_dvobj(padapter);
 	struct mlme_priv		*pmlmepriv = &(padapter->mlmepriv);

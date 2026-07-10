@@ -746,7 +746,7 @@ struct txss_cmd_parm {
 
 void rtw_ctrl_txss_update_mimo_type(_adapter *adapter, struct sta_info *sta);
 u8 rtw_ctrl_txss(_adapter *adapter, struct sta_info *sta, bool tx_1ss);
-void rtw_ctrl_tx_ss_by_tp(_adapter *adapter, u8 from_timer);
+void rtw_ctrl_tx_ss_by_tp(_adapter *adapter, u8 timer_container_of);
 
 #ifdef DBG_CTRL_TXSS
 void dbg_ctrl_txss(_adapter *adapter, bool tx_1ss);
